@@ -1,10 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="purple_200">#FFBB86FC</color>
-    <color name="purple_500">#FF6200EE</color>
-    <color name="purple_700">#FF3700B3</color>
-    <color name="teal_200">#FF03DAC5</color>
-    <color name="teal_700">#FF018786</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="bg_gradient_start">#FFE8EAF6</color>
+    <color name="bg_gradient_end">#FFC5CAE9</color>
+    <color name="bg_glow_warm">#33FFD54F</color>
+    <color name="bg_glow_cool">#26FF80AB</color>
+    <color name="app_primary">#FF5C6BC0</color>
+    <color name="app_text_dark">#FF263238</color>
+    <color name="app_text_light">#FF78909C</color>
+    <color name="surface_card">#F2FAFAFA</color>
+    <color name="surface_soft">#FFF5F5FF</color>
+    <color name="surface_stroke">#1A546E7A</color>
+    <color name="accent_warm">#FFFF7043</color>
+    <color name="accent_cool">#FF42A5F5</color>
+    <color name="state_error">#FFEF5350</color>
+    <color name="state_success">#FF66BB6A</color>
+    <color name="state_warning">#FFFFA726</color>
+    <color name="chip_background">#FFEDE7F6</color>
+    <color name="overlay_dark">#33000000</color>
+    <color name="shadow_light">#1A000000</color>
 </resources>
