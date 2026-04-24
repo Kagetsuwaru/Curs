@@ -1,47 +1,91 @@
 package com.example.cursed
 
 import android.os.Bundle
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
+import android.view.inputmethod.EditorInfo
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import com.example.cursed.ui.theme.CursedTheme
+import androidx.activity.viewModels
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
+import com.example.cursed.data.local.CityStorage
+import com.example.cursed.data.network.NetworkModule
+import com.example.cursed.data.repository.WeatherRepository
+import com.example.cursed.databinding.ActivityMainBinding
+import com.example.cursed.ui.WeatherAdapter
+import com.example.cursed.ui.WeatherViewModel
+import com.example.cursed.ui.WeatherViewModelFactory
 
-class MainActivity : ComponentActivity() {
+class MainActivity : AppCompatActivity() {
+    private lateinit var binding: ActivityMainBinding
+
+    private val viewModel: WeatherViewModel by viewModels {
+        WeatherViewModelFactory(
+            WeatherRepository(
+                appContext = applicationContext,
+                apiNinjasService = NetworkModule.apiNinjasService,
+                openMeteoService = NetworkModule.openMeteoService,
+                apiKey = BuildConfig.API_NINJAS_KEY
+            ),
+            appContext = applicationContext,
+            cityStorage = CityStorage(applicationContext)
+        )
+    }
+
+    private val weatherAdapter by lazy {
+        WeatherAdapter(onRemoveClick = viewModel::removeCity)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent {
-            CursedTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
-                }
-            }
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+        applyInsets()
+        setupList()
+        setupActions()
+        observeState()
+    }
+
+    private fun applyInsets() {
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            insets
         }
     }
-}
 
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
+    private fun setupList() {
+        binding.weatherRecyclerView.adapter = weatherAdapter
+    }
 
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    CursedTheme {
-        Greeting("Android")
+    private fun setupActions() = with(binding) {
+        addCityButton.setOnClickListener { submitCity() }
+        cityInputEditText.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_DONE) {
+                submitCity()
+                true
+            } else {
+                false
+            }
+        }
+        retryButton.setOnClickListener { viewModel.loadInitialCities() }
+    }
+
+    private fun observeState() {
+        viewModel.screenState.observe(this) { state ->
+            binding.progressBar.isVisible = state.isLoading
+            binding.emptyStateGroup.isVisible = state.items.isEmpty() && !state.isLoading
+            binding.retryButton.isVisible = state.items.isEmpty() && state.errorMessage != null
+            binding.errorText.isVisible = state.errorMessage != null
+            binding.errorText.text = state.errorMessage
+            weatherAdapter.submitList(state.items)
+        }
+    }
+
+    private fun submitCity() {
+        val city = binding.cityInputEditText.text?.toString().orEmpty()
+        viewModel.addCity(city)
+        binding.cityInputEditText.text?.clear()
     }
 }
